@@ -56,7 +56,8 @@
     padding:18px 2px 4px;
   }
   .sticker{
-    display:inline-block;
+    display:block;
+    width:min(100%,380px);
     background:var(--paper);
     padding:8px 16px 9px;
     transform:rotate(-2deg);
@@ -122,7 +123,8 @@
   }
   @media(max-width:760px){
     .site-head{display:block}
-    .site-head .sticker{margin-bottom:10px}
+    .site-head .sticker{width:100%;max-width:none;margin-bottom:10px}
+    .site-head .here{display:block;padding-left:4px}
     .tool-nav{justify-content:flex-start;max-width:100%;padding-bottom:6px}
   }
 
@@ -221,15 +223,15 @@
 
   .item{
     display:grid;
-    grid-template-columns:56px minmax(0,1fr);
-    gap:12px;
+    grid-template-columns:72px minmax(0,1fr);
+    gap:14px;
     align-items:start;
     padding:14px 0;
     border-bottom:var(--dash);
   }
   .item:last-child{border-bottom:0}
   .item-image{
-    width:56px;height:56px;
+    width:72px;height:72px;
     object-fit:cover;
     background:var(--paper);
     padding:3px;
@@ -417,7 +419,7 @@
     background:var(--paper);
     border:1.5px solid var(--pencil);
   }
-  .btn.primary{background:var(--pencil);color:var(--desk);border-color:var(--pencil)}
+  .btn.primary{background:var(--pencil);color:var(--paper);border-color:var(--pencil)}
   .btn.primary:disabled{opacity:.55;cursor:default}
   .btn.quiet{
     background:transparent;border:0;
@@ -467,7 +469,7 @@
     min-height:50px;
     padding:10px 18px;
     background:var(--pencil);
-    color:var(--desk);
+    color:var(--paper);
     border:0;
     font-size:13.5px;font-weight:700;
     cursor:pointer;white-space:nowrap;
@@ -505,7 +507,7 @@
   }
   .memo-card small{display:block;color:var(--faded);margin-top:6px}
   
-  .item-image-wrap{position:relative;width:56px;min-height:56px}
+  .item-image-wrap{position:relative;width:72px;min-height:72px}
   .item-image{position:relative;z-index:2}
   .item-image-placeholder{position:absolute;inset:0;display:grid;place-items:center;padding:4px;background:var(--paper);border:1px dashed rgba(64,56,47,.22);color:var(--faded);font-family:var(--hand);font-size:8.5px;font-weight:600;line-height:1.35;text-align:center;z-index:1}
   .item-image.is-missing{opacity:0}
@@ -526,6 +528,13 @@
   .mstep:disabled{opacity:.35;cursor:not-allowed;background:#efe6e4;color:#7e6d6d}
   .memo-card,.back-desk{color:#f5e9e8}
   .memo-card small{color:#d9c6c6}
+  @media(max-width:640px){
+    .shell{padding:0 12px}
+    .intro{padding:18px 14px 16px}
+    .item{grid-template-columns:76px minmax(0,1fr);gap:12px}
+    .item-image-wrap{width:76px;min-height:76px}
+    .item-image{width:76px;height:76px}
+  }
 </style>
 </head>
 <body>
