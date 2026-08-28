@@ -598,12 +598,12 @@
       </div>
 
       <div class="actions">
-        <button id="downloadBtn" type="button" class="btn primary">画像を保存</button>
+        <button id="downloadBtn" type="button" class="btn primary">画像を共有・保存</button>
         <button id="copyBtn" type="button" class="btn">結果をコピー</button>
         <button id="resetBtn" type="button" class="btn quiet">リセット</button>
       </div>
       <div id="status" class="status" aria-live="polite"></div>
-      <p class="memo-text">サイズ商品は商品全体の購入上限、ペンライトチャームはメンバーごとの購入上限に合わせて入力を制御しています。</p>
+      <p class="memo-text">サイズ商品は各サイズごとの購入上限、ペンライトチャームはメンバーごとの購入上限に合わせて入力を制御しています。</p>
     </aside>
   </div>
 
@@ -735,13 +735,13 @@ function getWarnings() {
     if (item.variants) {
       if(item.limitMode === 'perVariant') {
         item.variants.forEach(function (variant) {
-          if (variantQuantities[item.id][variant] >= item.limit) warnings.push('「' + item.name + ' / ' + variant + '」は上限の' + item.limit + '点です。');
+          if (variantQuantities[item.id][variant] >= item.limit) warnings.push('「' + item.name + ' / ' + variant + '」は購入上限の' + item.limit + '点です。');
         });
       } else if (variantTotal(item) >= item.limit) {
-        warnings.push('「' + item.name + '」はサイズ合計で上限の' + item.limit + '点です。');
+        warnings.push('「' + item.name + '」はサイズ合計で購入上限の' + item.limit + '点です。');
       }
     } else if (quantities[item.id] >= item.limit) {
-      warnings.push('「' + item.name + '」は上限の' + item.limit + '点です。');
+      warnings.push('「' + item.name + '」は購入上限の' + item.limit + '点です。');
     }
   });
   return warnings;
@@ -787,7 +787,7 @@ function renderRow(item) {
   var atLimit=!item.variants && count>=item.limit;
   var candidates=imageCandidates(item);
   var badges=''; if(item.member){badges='<div class="badges"><span class="badge fc">'+escapeHtml(item.member)+' PRODUCED</span></div>';} else if(item.limit===1){badges='<div class="badges"><span class="badge fc">1点まで</span></div>';}
-  return '<div class="item"><div class="item-image-wrap"><div class="item-image-placeholder">IMAGE<br>COMING SOON</div><img class="item-image" src="'+candidates[0]+'" data-candidates="'+escapeHtml(JSON.stringify(candidates))+'" data-index="0" alt="'+escapeHtml(item.name)+'" loading="lazy"></div><div class="item-name-wrap"><div class="item-head"><div class="name">'+escapeHtml(item.name)+'</div><div class="price">'+formatYen(item.price)+'</div></div>'+badges+'<div class="note">'+escapeHtml(item.note)+(atLimit?'<span class="limit-note">← 入力上限の'+item.limit+'点です</span>':'')+'</div>'+(item.variants?'':'<div class="controls"><button type="button" class="step" data-act="dec" data-id="'+item.id+'">−</button><input type="number" inputmode="numeric" min="0" max="'+item.limit+'" value="'+count+'" data-act="input" data-id="'+item.id+'"><button type="button" class="step" data-act="inc" data-id="'+item.id+'">＋</button></div>')+'</div>'+(item.variants?renderVariantSelector(item):'')+'</div>';
+  return '<div class="item"><div class="item-image-wrap"><div class="item-image-placeholder">IMAGE<br>COMING SOON</div><img class="item-image" src="'+candidates[0]+'" data-candidates="'+escapeHtml(JSON.stringify(candidates))+'" data-index="0" alt="'+escapeHtml(item.name)+'" loading="lazy"></div><div class="item-name-wrap"><div class="item-head"><div class="name">'+escapeHtml(item.name)+'</div><div class="price">'+formatYen(item.price)+'</div></div>'+badges+'<div class="note">'+escapeHtml(item.note)+(atLimit?'<span class="limit-note">← 購入上限の'+item.limit+'点です</span>':'')+'</div>'+(item.variants?'':'<div class="controls"><button type="button" class="step" data-act="dec" data-id="'+item.id+'">−</button><input type="number" inputmode="numeric" min="0" max="'+item.limit+'" value="'+count+'" data-act="input" data-id="'+item.id+'"><button type="button" class="step" data-act="inc" data-id="'+item.id+'">＋</button></div>')+'</div>'+(item.variants?renderVariantSelector(item):'')+'</div>';
 }
 
 var lastTotal = null;
@@ -963,18 +963,29 @@ downloadBtn.addEventListener('click', async function () {
       logging: false
     });
     var blob = await canvasToBlob(canvas);
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'hana-born-to-bloom-goods-result.png';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    setStatus('画像を保存しました。', true);
+    var file = new File([blob], 'hana-born-to-bloom-goods-result.png', { type: 'image/png' });
+
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: 'HANA Born to Bloom グッズ購入費用メモ',
+          text: 'HANA Born to Bloom グッズ購入費用メモ'
+        });
+        setStatus('共有シートを開きました。', true);
+        return;
+      } catch (shareError) {
+        if (shareError && shareError.name === 'AbortError') {
+          setStatus('共有をキャンセルしました。', true);
+          return;
+        }
+      }
+    }
+
+    setStatus('このブラウザでは共有シートを開けません。Safari / Chrome などの外部ブラウザでお試しください。');
   } catch (e) {
     console.error(e);
-    setStatus('画像の保存に失敗しました。うまくいかない場合はレシートをスクリーンショットしてください。');
+    setStatus('画像の共有に失敗しました。うまくいかない場合はレシートをスクリーンショットしてください。');
   } finally {
     downloadBtn.disabled = false;
     downloadBtn.textContent = originalText;
