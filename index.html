@@ -142,7 +142,14 @@
   }
   .intro h1 em{font-style:normal;border-bottom:3px solid var(--tape-berry)}
   .intro .lede{font-size:13px;color:var(--faded);margin-top:4px}
-  .sale-note{margin:10px 0 0;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--rose);}
+  .sale-card{margin:14px 0 0;display:grid;border:1.5px solid var(--pencil);background:#fff;max-width:560px}
+  .sale-card>div{display:grid;grid-template-columns:5.6em minmax(0,1fr);border-bottom:var(--dash)}
+  .sale-card>div:last-child{border-bottom:0}
+  .sale-card dt{padding:8px 10px;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#fff7f4;background:var(--pencil)}
+  .sale-card>div:first-child dt{background:var(--red-pencil)}
+  .sale-card dd{padding:8px 12px;font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}
+  .sale-card dd b{font-size:15px}
+  .sale-sub{margin-top:8px;font-size:11.5px;color:var(--faded)}
   .shop-link{
     display:inline-flex;align-items:center;
     margin-top:12px;
@@ -541,6 +548,28 @@
     .item-image-wrap{width:76px;min-height:76px}
     .item-image{width:76px;height:76px}
   }
+
+  /* ---- 再販版の追加 ---- */
+  .tabs-bar{position:sticky;top:0;z-index:40;background:linear-gradient(#1b1415 78%,rgba(27,20,21,0));padding:4px 12px 0;margin:0 -12px}
+  .group{padding:24px 0 8px;border-bottom:2px solid var(--pencil)}
+  .group:first-child{padding-top:6px}
+  .group-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .group h3{font-family:var(--hand);font-weight:600;font-size:21px;letter-spacing:.04em;line-height:1.35;color:var(--red-pencil)}
+  .group-count{font-size:12px;font-weight:700;color:var(--faded);font-variant-numeric:tabular-nums}
+  .group-sub{font-size:11.5px;color:var(--faded);letter-spacing:.04em;line-height:1.6}
+  .kicker{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--red-pencil)}
+  .item{position:relative}
+  .item.picked{background:linear-gradient(90deg,rgba(143,31,52,.08),rgba(143,31,52,0) 75%)}
+  .item.picked::before{content:"";position:absolute;left:-14px;top:14px;bottom:14px;width:4px;background:var(--red-pencil)}
+  .controls input::-webkit-outer-spin-button,.controls input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .controls input{-moz-appearance:textfield;appearance:textfield}
+  .set-actions button{border-radius:999px}
+  .member-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+  @media(max-width:640px){.member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .receipt-col .memo-text{color:#cdb9b9}
+  .receipt-col .btn.quiet{color:#e3d2d2;text-decoration-color:rgba(227,210,210,.5)}
+  .receipt-col .status{color:#ffb3c0}
+  .receipt-col .status.ok{color:#f5e9e8}
 </style>
 
 <style id="muze-touch-default">/* Prevent unintended double-tap zoom; retain pinch zoom and scrolling. */
@@ -559,18 +588,23 @@
 
   <section class="intro">
     <h1>グッズ計算機 <em>Born to Bloom</em></h1>
-    <p class="lede">HANAの現在販売対象になっているグッズをまとめて計算。サイズ・メンバー違いも選べます。</p>
-    <p class="sale-note">Born to Bloom 新商品販売：2026.08.29 20:00 → 08.30 23:59</p>
-    <a class="shop-link" href="https://bmsg.shop/collections/hana?filter.v.availability=1" target="_blank" rel="noopener noreferrer">
-      BMSG SHOPの商品ページはこちら▶️
+    <p class="lede">BMSG SHOPで再販されるHANAのグッズ全27点をまとめて計算。サイズ・メンバー違いも選べます。</p>
+    <dl class="sale-card">
+      <div><dt>再販開始</dt><dd><b>2026.12.18</b>（金）<b>20:00</b>〜</dd></div>
+      <div><dt>対象</dt><dd>produced by HANA 5点 ／ Members' Collection 7点 ／ ほか15点</dd></div>
+      <div><dt>購入上限</dt><dd>各商品お一人様<b>3点</b>まで（ランダムフォトカードは10点）</dd></div>
+    </dl>
+    <p class="sale-sub">終了日時は公式ページに記載がありません。最新情報はBMSG SHOPで確認してください。</p>
+    <a class="shop-link" href="https://bmsg.shop/collections/hana" target="_blank" rel="noopener noreferrer">
+      BMSG SHOPのHANAページを開く ↗
     </a>
   </section>
 
   <div class="layout">
     <section aria-label="商品一覧">
-      <div id="categoryTabs" class="tabs" role="tablist" aria-label="カテゴリ"></div>
+      <div class="tabs-bar"><div id="categoryTabs" class="tabs" role="tablist" aria-label="カテゴリ"></div></div>
       <div class="notebook">
-        <h2>商品一覧</h2>
+        <h2 id="listTitle">商品一覧</h2>
         <div id="goodsList" class="goods-list"></div>
       </div>
     </section>
@@ -607,18 +641,18 @@
         <button id="resetBtn" type="button" class="btn quiet">リセット</button>
       </div>
       <div id="status" class="status" aria-live="polite"></div>
-      <p class="memo-text">サイズ商品は各サイズごとの購入上限、ペンライトチャームはメンバーごとの購入上限に合わせて入力を制御しています。</p>
+      <p class="memo-text">ペンライトチャームはメンバーごとに3点まで、サイズのある商品はサイズごとに3点までで入力を制御しています。</p>
     </aside>
   </div>
 
-  <a class="back-desk" href="https://bmsg.shop/collections/hana?filter.v.availability=1" target="_blank" rel="noopener noreferrer">
+  <a class="back-desk" href="https://bmsg.shop/collections/hana" target="_blank" rel="noopener noreferrer">
     <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M32 9 C22 9 14 9 4 9 M4 9 l7 -5 M4 9 l7 5"/></svg>
     BMSG SHOPに戻る
   </a>
 
   <footer class="memo-card">
     HANAのグッズ購入予定を整理するための非公式ファンメイド計算機です。
-    <small>HANA・BMSG公式とは関係ありません。価格・販売状況・購入上限はBMSG SHOP掲載内容（2026年8月28日確認）をもとにしています。購入前に公式ページで最新情報をご確認ください。</small>
+    <small>HANA・BMSG公式とは関係ありません。価格・販売状況・購入上限はBMSG SHOP掲載内容（2026年12月17日確認）をもとにしています。購入前に公式ページで最新情報をご確認ください。</small>
   </footer>
 </div>
 
@@ -643,38 +677,43 @@
 (function () {
 "use strict";
 
-/* ---------- 商品データ（BMSG SHOP 2026-08-28確認） ---------- */
+/* ---------- 商品データ（BMSG SHOP 2026-12-17確認・12/18再販分） ---------- */
 var goods = [
-  { id:"btb-longtee", name:"Born to Bloom ロングスリーブTシャツ", price:6500, limit:3, note:"サイズ：S / M / L / XL / 各サイズ3点まで", variants:["S", "M", "L", "XL"], variantLabel:"サイズ", setLabel:"サイズを1点ずつ", limitMode:"perVariant", categories:["アパレル", "サイズ別"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07813-Edit_V1_360x.jpg?v=1787654504" },
-  { id:"btb-socks", name:"Born to Bloom ソックスセット", price:2800, limit:3, note:"サイズ：23〜25cm / 25〜27cm（2色セット） / 各サイズ3点まで", variants:["23〜25cm", "25〜27cm"], variantLabel:"サイズ", setLabel:"両サイズ1点", limitMode:"perVariant", categories:["アパレル", "サイズ別"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07937-Edit_V1_360x.jpg?v=1787654527" },
-  { id:"btb-scrunchie", name:"Born to Bloom シュシュ", price:1800, limit:3, note:"購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07917-Edit_V1_360x.jpg?v=1787654555" },
-  { id:"btb-belt", name:"Born to Bloom ベルト", price:7800, limit:3, note:"購入上限：3点", categories:["アパレル"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08077-Edit_V1_360x.jpg?v=1787654583" },
-  { id:"hana-blanket", name:"HANA ブランケット", price:4500, limit:3, note:"ハート型ケース付き / 購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07844-Edit_V1_360x.jpg?v=1787654606" },
-  { id:"mc-chika-wallet", name:"Members’ Collection “Wallet chain” by CHIKA", price:7500, limit:1, note:"CHIKAプロデュース / 購入上限：1点", member:"CHIKA", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08041-Edit_V1_360x.jpg?v=1787654675" },
-  { id:"mc-naoko-ring", name:"Members’ Collection “Ring set” by NAOKO", price:5500, limit:1, note:"NAOKOプロデュース / リング3個セット / 購入上限：1点", member:"NAOKO", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07964-Edit-2_V1_360x.jpg?v=1787654942" },
-  { id:"mc-jisoo-bento", name:"Members’ Collection “Bento box” by JISOO", price:7500, limit:1, note:"JISOOプロデュース / 購入上限：1点", member:"JISOO", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08121-Edit_V1_360x.jpg?v=1787654860" },
-  { id:"mc-yuri-tissue", name:"Members’ Collection “Tissue box case” by YURI", price:5500, limit:1, note:"YURIプロデュース / 購入上限：1点", member:"YURI", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08086-Edit_V1_360x.jpg?v=1787656042" },
-  { id:"mc-momoka-beanie", name:"Members’ Collection “Beanie” by MOMOKA", price:3500, limit:1, note:"MOMOKAプロデュース / 購入上限：1点", member:"MOMOKA", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07927-Edit_V1_360x.jpg?v=1787656100" },
-  { id:"mc-koharu-backpack", name:"Members’ Collection “One-strap backpack” by KOHARU", price:5000, limit:1, note:"KOHARUプロデュース / 購入上限：1点", member:"KOHARU", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08176-Edit_V1_360x.jpg?v=1787656159" },
-  { id:"mc-mahina-bottle", name:"Members’ Collection “Water bottle” by MAHINA", price:5500, limit:1, note:"MAHINAプロデュース / 購入上限：1点", member:"MAHINA", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08129-Edit_V1_360x.jpg?v=1787656316" },
-  { id:"hana-lightstick", name:"HANA OFFICIAL LIGHT STICK", price:6000, limit:1, note:"購入上限：1点", categories:["ペンライト周り"], imageUrl:"https://bmsg.shop/cdn/shop/files/hanalightstick_360x.jpg?v=1769740889" },
-  { id:"hana-lightbag", name:"HANA ペンライトバッグ", price:3800, limit:3, note:"購入上限：3点", categories:["ペンライト周り", "バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/1b90d952c5823bbb7af34aade2806435_360x.jpg?v=1770871247" },
-  { id:"hana-logo-hoodie", name:"HANA ロゴパーカー", price:11000, limit:3, note:"サイズ：M / L / 各サイズ3点まで", variants:["M", "L"], variantLabel:"サイズ", setLabel:"両サイズ1点", limitMode:"perVariant", categories:["アパレル", "サイズ別"], imageUrl:"https://bmsg.shop/cdn/shop/files/b9aac74ee23c6eaf97f5ab009064446e_360x.jpg?v=1770871302" },
-  { id:"hana-logo-pants", name:"HANA ロゴパンツ", price:9000, limit:3, note:"サイズ：M / L / 各サイズ3点まで", variants:["M", "L"], variantLabel:"サイズ", setLabel:"両サイズ1点", limitMode:"perVariant", categories:["アパレル", "サイズ別"], imageUrl:"https://bmsg.shop/cdn/shop/files/56db79ddac79fb417ea3cec520428f35_360x.jpg?v=1770871325" },
-  { id:"btb-towel", name:"Born to Bloom タオル", price:2500, limit:3, note:"購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_2af38761-7497-46ed-ba78-c52befc00051_360x.jpg?v=1770871348" },
-  { id:"btb-tee-gy", name:"Born to Bloom Tシャツ GY", price:5500, limit:3, note:"サイズ：S / M / L / XL / 各サイズ3点まで", variants:["S", "M", "L", "XL"], variantLabel:"サイズ", setLabel:"サイズを1点ずつ", limitMode:"perVariant", categories:["アパレル", "サイズ別"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_T_GY_360x.jpg?v=1770871368" },
-  { id:"btb-tee-rose", name:"Born to Bloom Tシャツ Rose", price:5300, limit:3, note:"サイズ：M / L / 各サイズ3点まで", variants:["M", "L"], variantLabel:"サイズ", setLabel:"両サイズ1点", limitMode:"perVariant", categories:["アパレル", "サイズ別"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_T_Rose_360x.jpg?v=1770871387" },
-  { id:"btb-tote", name:"Born to Bloom トートバッグ", price:3300, limit:3, note:"購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_d194133e-7d9f-4ce7-ac2d-c7ac55839f7e_360x.jpg?v=1770871406" },
-  { id:"btb-mirror", name:"Born to Bloom ミラーチャーム", price:1800, limit:3, note:"購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_5b8fde4d-1c19-49e1-9b0c-f36f2c2cfe4b_360x.jpg?v=1770871422" },
-  { id:"btb-lip-pouch", name:"Born to Bloom リップポーチ", price:2000, limit:3, note:"購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_6c3a68cd-922c-43e9-8b94-a47745073891_360x.jpg?v=1770871440" },
-  { id:"btb-cardcase", name:"Born to Bloom カードケース", price:2200, limit:3, note:"トレカケースにも使用可 / 購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_6619194b-1db1-4fbe-8b7c-62bcef2d0f00_360x.jpg?v=1770871460" },
-  { id:"btb-keyholder", name:"Born to Bloom キーホルダー", price:1500, limit:3, note:"購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_2e2f5328-286d-4519-84d5-97e9cb40e98d_360x.jpg?v=1770871473" },
-  { id:"btb-light-strap", name:"Born to Bloom ペンライトストラップ", price:1000, limit:3, note:"購入上限：3点", categories:["ペンライト周り", "バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_360x.jpg?v=1770871499" },
-  { id:"btb-light-charm", name:"Born to Bloom ペンライトチャーム", price:2000, limit:3, note:"メンバー：CHIKA / NAOKO / JISOO / YURI / MOMOKA / KOHARU / MAHINA / HANA（各3点まで）", variants:["CHIKA", "NAOKO", "JISOO", "YURI", "MOMOKA", "KOHARU", "MAHINA", "HANA"], variantLabel:"メンバー", setLabel:"全種1点", limitMode:"perVariant", categories:["ペンライト周り", "メンバー別"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_0b5581b3-58f5-4aa3-b662-a4b6fab1d1d9_360x.jpg?v=1770871552" },
-  { id:"btb-random-photo", name:"Born to Bloom ランダムフォトカード・ステッカーセット", price:500, limit:10, note:"全7種ランダム / 1セット：カード1枚＋ステッカー1枚 / 購入上限：10点", categories:["ランダム"], imageUrl:"https://bmsg.shop/cdn/shop/files/BorntoBloom_360x.jpg?v=1770871591" }
+  { group:"hana", id:"btb-longtee", name:"Born to Bloom ロングスリーブTシャツ", price:6500, limit:3, note:"サイズ：S / M / L / XL / 各サイズ3点まで", variants:["S", "M", "L", "XL"], variantLabel:"サイズ", setLabel:"サイズを1点ずつ", limitMode:"perVariant", categories:["produced by HANA", "アパレル"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07813-Edit_V1_360x.jpg?v=1787654504" },
+  { group:"hana", id:"btb-socks", name:"Born to Bloom ソックスセット", price:2800, limit:3, note:"サイズ：23〜25cm / 25〜27cm（2色セット） / 各サイズ3点まで", variants:["23〜25cm", "25〜27cm"], variantLabel:"サイズ", setLabel:"両サイズ1点", limitMode:"perVariant", categories:["produced by HANA", "アパレル"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07937-Edit_V1_360x.jpg?v=1787654527" },
+  { group:"hana", id:"btb-scrunchie", name:"Born to Bloom シュシュ", price:1800, limit:3, note:"購入上限：3点", categories:["produced by HANA", "バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07917-Edit_V1_360x.jpg?v=1787654555" },
+  { group:"hana", id:"btb-belt", name:"Born to Bloom ベルト", price:7800, limit:3, note:"購入上限：3点", categories:["produced by HANA", "アパレル"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08077-Edit_V1_360x.jpg?v=1787654583" },
+  { group:"hana", id:"hana-blanket", name:"HANA ブランケット", price:4500, limit:3, note:"ハート型ケース付き / 購入上限：3点", categories:["produced by HANA", "バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07844-Edit_V1_360x.jpg?v=1787654606" },
+  { group:"mc", short:"Wallet chain", id:"mc-chika-wallet", name:"Members’ Collection “Wallet chain” by CHIKA", price:7500, limit:3, note:"購入上限：3点", member:"CHIKA", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08041-Edit_V1_360x.jpg?v=1787654675" },
+  { group:"mc", short:"Ring set", id:"mc-naoko-ring", name:"Members’ Collection “Ring set” by NAOKO", price:5500, limit:3, note:"リング3個セット / 購入上限：3点", member:"NAOKO", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07964-Edit-2_V1_360x.jpg?v=1787654942" },
+  { group:"mc", short:"Bento box", id:"mc-jisoo-bento", name:"Members’ Collection “Bento box” by JISOO", price:7500, limit:3, note:"購入上限：3点", member:"JISOO", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08121-Edit_V1_360x.jpg?v=1787654860" },
+  { group:"mc", short:"Tissue box case", id:"mc-yuri-tissue", name:"Members’ Collection “Tissue box case” by YURI", price:5500, limit:3, note:"購入上限：3点", member:"YURI", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08086-Edit_V1_360x.jpg?v=1787656042" },
+  { group:"mc", short:"Beanie", id:"mc-momoka-beanie", name:"Members’ Collection “Beanie” by MOMOKA", price:3500, limit:3, note:"購入上限：3点", member:"MOMOKA", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A07927-Edit_V1_360x.jpg?v=1787656100" },
+  { group:"mc", short:"One-strap backpack", id:"mc-koharu-backpack", name:"Members’ Collection “One-strap backpack” by KOHARU", price:5000, limit:3, note:"購入上限：3点", member:"KOHARU", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08176-Edit_V1_360x.jpg?v=1787656159" },
+  { group:"mc", short:"Water bottle", id:"mc-mahina-bottle", name:"Members’ Collection “Water bottle” by MAHINA", price:5500, limit:3, note:"購入上限：3点", member:"MAHINA", categories:["Members' Collection"], imageUrl:"https://bmsg.shop/cdn/shop/files/SQ_R7A08129-Edit_V1_360x.jpg?v=1787656316" },
+  { group:"other", id:"hana-lightstick", name:"HANA OFFICIAL LIGHT STICK", price:6000, limit:3, note:"購入上限：3点", categories:["ペンライト周り"], imageUrl:"https://bmsg.shop/cdn/shop/files/hanalightstick_360x.jpg?v=1769740889" },
+  { group:"other", id:"hana-lightbag", name:"HANA ペンライトバッグ", price:3800, limit:3, note:"購入上限：3点", categories:["ペンライト周り", "バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/1b90d952c5823bbb7af34aade2806435_360x.jpg?v=1770871247" },
+  { group:"other", id:"hana-logo-hoodie", name:"HANA ロゴパーカー", price:11000, limit:3, note:"サイズ：M / L / 各サイズ3点まで", variants:["M", "L"], variantLabel:"サイズ", setLabel:"両サイズ1点", limitMode:"perVariant", categories:["アパレル"], imageUrl:"https://bmsg.shop/cdn/shop/files/b9aac74ee23c6eaf97f5ab009064446e_360x.jpg?v=1770871302" },
+  { group:"other", id:"hana-logo-pants", name:"HANA ロゴパンツ", price:9000, limit:3, note:"サイズ：M / L / 各サイズ3点まで", variants:["M", "L"], variantLabel:"サイズ", setLabel:"両サイズ1点", limitMode:"perVariant", categories:["アパレル"], imageUrl:"https://bmsg.shop/cdn/shop/files/56db79ddac79fb417ea3cec520428f35_360x.jpg?v=1770871325" },
+  { group:"other", id:"btb-towel", name:"Born to Bloom タオル", price:2500, limit:3, note:"購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_2af38761-7497-46ed-ba78-c52befc00051_360x.jpg?v=1770871348" },
+  { group:"other", id:"btb-tee-gy", name:"Born to Bloom Tシャツ GY", price:5500, limit:3, note:"サイズ：S / M / L / XL / 各サイズ3点まで", variants:["S", "M", "L", "XL"], variantLabel:"サイズ", setLabel:"サイズを1点ずつ", limitMode:"perVariant", categories:["アパレル"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_T_GY_360x.jpg?v=1770871368" },
+  { group:"other", id:"btb-tee-rose", name:"Born to Bloom Tシャツ Rose", price:5300, limit:3, note:"サイズ：M / L / 各サイズ3点まで", variants:["M", "L"], variantLabel:"サイズ", setLabel:"両サイズ1点", limitMode:"perVariant", categories:["アパレル"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_T_Rose_360x.jpg?v=1770871387" },
+  { group:"other", id:"btb-tote", name:"Born to Bloom トートバッグ", price:3300, limit:3, note:"購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_d194133e-7d9f-4ce7-ac2d-c7ac55839f7e_360x.jpg?v=1770871406" },
+  { group:"other", id:"btb-mirror", name:"Born to Bloom ミラーチャーム", price:1800, limit:3, note:"購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_5b8fde4d-1c19-49e1-9b0c-f36f2c2cfe4b_360x.jpg?v=1770871422" },
+  { group:"other", id:"btb-lip-pouch", name:"Born to Bloom リップポーチ", price:2000, limit:3, note:"購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_6c3a68cd-922c-43e9-8b94-a47745073891_360x.jpg?v=1770871440" },
+  { group:"other", id:"btb-cardcase", name:"Born to Bloom カードケース", price:2200, limit:3, note:"トレカケースにも使用可 / 購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_6619194b-1db1-4fbe-8b7c-62bcef2d0f00_360x.jpg?v=1770871460" },
+  { group:"other", id:"btb-keyholder", name:"Born to Bloom キーホルダー", price:1500, limit:3, note:"購入上限：3点", categories:["バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_2e2f5328-286d-4519-84d5-97e9cb40e98d_360x.jpg?v=1770871473" },
+  { group:"other", id:"btb-light-strap", name:"Born to Bloom ペンライトストラップ", price:1000, limit:3, note:"購入上限：3点", categories:["ペンライト周り", "バッグ・小物"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_360x.jpg?v=1770871499" },
+  { group:"other", id:"btb-light-charm", name:"Born to Bloom ペンライトチャーム", price:2000, limit:3, note:"メンバー：CHIKA / NAOKO / JISOO / YURI / MOMOKA / KOHARU / MAHINA / HANA（各3点まで）", variants:["CHIKA", "NAOKO", "JISOO", "YURI", "MOMOKA", "KOHARU", "MAHINA", "HANA"], variantLabel:"メンバー", setLabel:"全種1点", limitMode:"perVariant", categories:["ペンライト周り", "メンバー別"], imageUrl:"https://bmsg.shop/cdn/shop/files/Born_to_Bloom_0b5581b3-58f5-4aa3-b662-a4b6fab1d1d9_360x.jpg?v=1770871552" },
+  { group:"other", id:"btb-random-photo", name:"Born to Bloom ランダムフォトカード・ステッカーセット", price:500, limit:10, note:"全7種ランダム / 1セット：カード1枚＋ステッカー1枚 / 購入上限：10点", categories:["ランダム"], imageUrl:"https://bmsg.shop/cdn/shop/files/BorntoBloom_360x.jpg?v=1770871591" }
 ];
 
-var categories = ['すべて','アパレル','サイズ別','ペンライト周り','バッグ・小物',"Members' Collection",'メンバー別','ランダム'];
+var categories = ['すべて','produced by HANA',"Members' Collection",'アパレル','ペンライト周り','バッグ・小物','ランダム'];
+var groups = [
+  { key:'hana', title:'Born to Bloom', sub:'OFFICIAL MERCHANDISE produced by HANA' },
+  { key:'mc',   title:"Members' Collection", sub:'メンバー7人それぞれのプロデュースアイテム' },
+  { key:'other',title:'そのほかの販売グッズ', sub:'ペンライト・ロゴアイテム・Born to Bloom小物など' }
+];
 var currentCategory = 'すべて';
 
 var quantities = {};
@@ -790,8 +829,9 @@ function renderRow(item) {
   var count=quantities[item.id];
   var atLimit=!item.variants && count>=item.limit;
   var candidates=imageCandidates(item);
-  var badges=''; if(item.member){badges='<div class="badges"><span class="badge fc">'+escapeHtml(item.member)+' PRODUCED</span></div>';} else if(item.limit===1){badges='<div class="badges"><span class="badge fc">1点まで</span></div>';}
-  return '<div class="item"><div class="item-image-wrap"><div class="item-image-placeholder">IMAGE<br>COMING SOON</div><img class="item-image" src="'+candidates[0]+'" data-candidates="'+escapeHtml(JSON.stringify(candidates))+'" data-index="0" alt="'+escapeHtml(item.name)+'" loading="lazy"></div><div class="item-name-wrap"><div class="item-head"><div class="name">'+escapeHtml(item.name)+'</div><div class="price">'+formatYen(item.price)+'</div></div>'+badges+'<div class="note">'+escapeHtml(item.note)+(atLimit?'<span class="limit-note">← 購入上限の'+item.limit+'点です</span>':'')+'</div>'+(item.variants?'':'<div class="controls"><button type="button" class="step" data-act="dec" data-id="'+item.id+'">−</button><input type="number" inputmode="numeric" min="0" max="'+item.limit+'" value="'+count+'" data-act="input" data-id="'+item.id+'"><button type="button" class="step" data-act="inc" data-id="'+item.id+'">＋</button></div>')+'</div>'+(item.variants?renderVariantSelector(item):'')+'</div>';
+  var badges=''; if(item.member){badges='<div class="badges"><span class="badge fc">by '+escapeHtml(item.member)+'</span></div>';}
+  var picked=item.variants?variantTotal(item):count;
+  return '<div class="item'+(picked>0?' picked':'')+'"><div class="item-image-wrap"><div class="item-image-placeholder">IMAGE<br>COMING SOON</div><img class="item-image" src="'+candidates[0]+'" data-candidates="'+escapeHtml(JSON.stringify(candidates))+'" data-index="0" alt="'+escapeHtml(item.name)+'" loading="lazy"></div><div class="item-name-wrap">'+(item.short?'<div class="kicker">Members\' Collection</div>':'')+'<div class="item-head"><div class="name">'+escapeHtml(item.short||item.name)+'</div><div class="price">'+formatYen(item.price)+'</div></div>'+badges+'<div class="note">'+escapeHtml(item.note)+(atLimit?'<span class="limit-note">← 購入上限の'+item.limit+'点です</span>':'')+'</div>'+(item.variants?'':'<div class="controls"><button type="button" class="step" data-act="dec" data-id="'+item.id+'">−</button><input type="number" inputmode="numeric" min="0" max="'+item.limit+'" value="'+count+'" data-act="input" data-id="'+item.id+'"><button type="button" class="step" data-act="inc" data-id="'+item.id+'">＋</button></div>')+'</div>'+(item.variants?renderVariantSelector(item):'')+'</div>';
 }
 
 var lastTotal = null;
@@ -801,7 +841,15 @@ function update() {
   var visibleGoods = currentCategory === 'すべて'
     ? goods
     : goods.filter(function (item) { return item.categories && item.categories.includes(currentCategory); });
-  goodsList.innerHTML = visibleGoods.map(renderRow).join('');
+  if (currentCategory === 'すべて') {
+    goodsList.innerHTML = groups.map(function (g) {
+      var list = goods.filter(function (item) { return item.group === g.key; });
+      return '<div class="group"><div class="group-head"><h3>' + escapeHtml(g.title) + '</h3><span class="group-count">' + list.length + '点</span></div><p class="group-sub">' + escapeHtml(g.sub) + '</p></div>' + list.map(renderRow).join('');
+    }).join('');
+  } else {
+    goodsList.innerHTML = visibleGoods.map(renderRow).join('');
+  }
+  document.getElementById('listTitle').textContent = currentCategory === 'すべて' ? '商品一覧（全' + goods.length + '点）' : currentCategory + '（' + visibleGoods.length + '点）';
 
   var rows = getRows();
   var total = rows.reduce(function (sum, row) { return sum + row.subtotal; }, 0);
